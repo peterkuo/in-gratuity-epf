@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IN Gratuity &amp; EPF Calc — offline India statutory Gratuity (15/26 rule, 5-year eligibility, ₹20L tax-free cap) and EPF 8.25% compounding calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IN Gratuity &amp; EPF Calc">
+  <meta property="og:description" content="Calculate India statutory Gratuity (15/26, 5-yr rule, ₹20L tax-free limit) and EPF compounding at 8.25% p.a. offline.">
+  <title>IN Gratuity &amp; EPF Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IN Gratuity &amp; EPF Calc</strong>
+          <span class="region-badge" data-text="regionBadge">IN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-split">
+        <div class="hero-block">
+          <div class="hero-head">
+            <span class="label" data-text="gratuityHeroLabel">Current Gratuity</span>
+            <span id="gratuityStatusPill" class="status-pill" data-status="eligible">Eligible</span>
+          </div>
+          <output id="gratuityValue" class="hero-out" dir="ltr">₹0</output>
+          <span id="gratuitySub" class="sub-metric num"></span>
+        </div>
+
+        <div class="hero-block">
+          <div class="hero-head">
+            <span class="label" data-text="epfHeroLabel">Projected EPF (8.25%)</span>
+            <span id="epfHorizonPill" class="status-pill" data-status="neutral">In 10 yrs</span>
+          </div>
+          <output id="epfValue" class="hero-out accent-text" dir="ltr">₹0</output>
+          <span id="epfSub" class="sub-metric num"></span>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <span id="combinedLabel" class="muted">Projected total (Gratuity + EPF)</span>
+        <strong id="totalProjectedValue" class="num" dir="ltr">₹0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="basicInput" class="label" data-text="basicLabel">Monthly Basic + DA (₹)</label>
+          <small id="basicHint" class="muted num"></small>
+        </div>
+        <div class="stepper">
+          <button id="basicDown" type="button" aria-label="−5,000">−5k</button>
+          <input id="basicInput" type="number" inputmode="numeric" min="5000" max="1000000" step="1000" value="50000">
+          <button id="basicUp" type="button" aria-label="+5,000">+5k</button>
+        </div>
+        <input id="basicRange" type="range" min="10000" max="300000" step="1000" value="50000" aria-label="Monthly Basic plus DA slider">
+        <small id="basicCapWarn" class="cap-warn num" hidden></small>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="yearsInput" class="label" data-text="yearsLabel">Completed Years</label>
+          <div class="stepper">
+            <button id="yearsDown" type="button" aria-label="−1 yr">−1</button>
+            <input id="yearsInput" type="number" inputmode="numeric" min="0" max="45" step="1" value="5">
+            <button id="yearsUp" type="button" aria-label="+1 yr">+1</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="monthsInput" class="label" data-text="monthsLabel">Extra Months</label>
+          <div class="stepper">
+            <button id="monthsDown" type="button" aria-label="−1 month">−1</button>
+            <input id="monthsInput" type="number" inputmode="numeric" min="0" max="11" step="1" value="7">
+            <button id="monthsUp" type="button" aria-label="+1 month">+1</button>
+          </div>
+        </div>
+      </div>
+      <small id="roundingNote" class="muted num"></small>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="epfBalInput" class="label" data-text="epfBalLabel">Current EPF Balance (₹)</label>
+          <div class="stepper">
+            <button id="epfBalDown" type="button" aria-label="−50,000">−50k</button>
+            <input id="epfBalInput" type="number" inputmode="numeric" min="0" max="50000000" step="10000" value="350000">
+            <button id="epfBalUp" type="button" aria-label="+50,000">+50k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="projInput" class="label" data-text="projLabel">EPF Projection Horizon (Years)</label>
+          <div class="stepper">
+            <button id="projDown" type="button" aria-label="−1 yr">−1</button>
+            <input id="projInput" type="number" inputmode="numeric" min="1" max="40" step="1" value="10">
+            <button id="projUp" type="button" aria-label="+1 yr">+1</button>
+          </div>
+          <div class="pill-row" role="group" aria-label="Quick projection years">
+            <button type="button" class="pill-sm" data-proj="5">5y</button>
+            <button type="button" class="pill-sm" data-proj="10">10y</button>
+            <button type="button" class="pill-sm" data-proj="15">15y</button>
+            <button type="button" class="pill-sm" data-proj="20">20y</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hike-row">
+        <span class="label" data-text="hikeLabel">Annual Basic+DA Growth</span>
+        <div class="pill-row" role="group" aria-label="Annual Basic growth rate">
+          <button type="button" class="pill-sm" data-hike="0">0%</button>
+          <button type="button" class="pill-sm" data-hike="5">5%</button>
+          <button type="button" class="pill-sm" data-hike="8">8%</button>
+          <button type="button" class="pill-sm" data-hike="10">10%</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 id="chartTitle" class="chart-title">EPF &amp; Gratuity Growth (10 yrs @ 8.25%)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-epf"></i><span data-text="legendEpf">EPF Balance</span></span>
+          <span class="leg-item"><i class="swatch swatch-prin"></i><span data-text="legendPrincipal">Principal</span></span>
+          <span class="leg-item"><i class="swatch swatch-grat"></i><span data-text="legendGratuity">Gratuity</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="growthSvg" viewBox="0 0 640 246" role="img" aria-label="EPF and Gratuity compounding growth chart"></svg>
+      </div>
+
+      <div class="inspect-bar">
+        <label for="inspectYear" class="label" data-text="inspectLabel">Inspect year</label>
+        <strong id="inspectYearVal" class="num" dir="ltr">Year 10</strong>
+      </div>
+      <input id="inspectYear" type="range" min="0" max="10" step="1" value="10">
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdGratuity">Gratuity (Tax-Free / Excess)</span>
+          <strong id="bdGratuity" class="num" dir="ltr">₹0</strong>
+          <small id="bdGratuityNote" class="muted num"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdMonthlyEpf">Monthly EPF (Emp + Er)</span>
+          <strong id="bdMonthlyEpf" class="num" dir="ltr">₹0</strong>
+          <small id="bdMonthlySplit" class="muted num"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdPrincipal">EPF Principal</span>
+          <strong id="bdPrincipal" class="num" dir="ltr">₹0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdInterest">EPF 8.25% Interest</span>
+          <strong id="bdInterest" class="num accent-text" dir="ltr">₹0</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Statutory Formula Options</h3>
+      <span class="help-sub" data-text="gratuityModeLabel">Gratuity establishment rule</span>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-gratuity-mode="covered" data-text="gratuityCovered">Covered Est. 10+ staff (15/26, &gt;6m rounds up)</button>
+        <button type="button" class="rule-btn" data-gratuity-mode="uncovered" data-text="gratuityUncovered">Uncovered Est. (15/30, completed yrs)</button>
+      </div>
+      <span class="help-sub" data-text="epfModeLabel">EPF wage ceiling rule</span>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-epf-mode="full" data-text="epfModeFull">Full Basic+DA (12% + EPS capped ₹1,250/mo)</button>
+        <button type="button" class="rule-btn" data-epf-mode="capped15k" data-text="epfModeCapped">Capped at ₹15,000/mo (₹1,800 + ₹550/mo)</button>
+      </div>
+      <p data-text="rulesNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="in-gratuity-epf.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-gratuity-epf&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
