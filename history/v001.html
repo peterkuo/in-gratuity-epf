@@ -1,0 +1,1836 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IN Gratuity &amp; EPF Calc — offline India statutory Gratuity (15/26 rule, 5-year eligibility, ₹20L tax-free cap) and EPF 8.25% compounding calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IN Gratuity &amp; EPF Calc">
+  <meta property="og:description" content="Calculate India statutory Gratuity (15/26, 5-yr rule, ₹20L tax-free limit) and EPF compounding at 8.25% p.a. offline.">
+  <title>IN Gratuity &amp; EPF Calc</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --gold: #9a6d1f;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Noto Sans Devanagari", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.hero-block {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="near"],
+.status-pill[data-status="capped"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="ineligible"] { background: var(--danger-soft); color: var(--danger) }
+.status-pill[data-status="neutral"] { background: var(--soft); color: var(--ink) }
+
+.hero-out {
+  font-size: clamp(1.55rem, 4.8vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sub-metric {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.94rem;
+  flex-wrap: wrap;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+.cap-warn {
+  color: var(--warn);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.cap-warn[hidden] { display: none }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.pill-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-sm {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.hike-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hike-row .pill-row {
+  flex: 1 1 14rem;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+.swatch-epf { background: var(--accent) }
+.swatch-prin { border-top: 2px dashed #7b847d; height: 0 }
+.swatch-grat { background: var(--gold) }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#growthSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.inspect-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.92rem;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .hero-split { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share { display: block; width: 100%; margin-top: .75rem; background: var(--soft); font-weight: 600; overflow-wrap: anywhere }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.help-sub {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 6px 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IN Gratuity &amp; EPF Calc</strong>
+          <span class="region-badge" data-text="regionBadge">IN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-split">
+        <div class="hero-block">
+          <div class="hero-head">
+            <span class="label" data-text="gratuityHeroLabel">Current Gratuity</span>
+            <span id="gratuityStatusPill" class="status-pill" data-status="eligible">Eligible</span>
+          </div>
+          <output id="gratuityValue" class="hero-out" dir="ltr">₹0</output>
+          <span id="gratuitySub" class="sub-metric num"></span>
+        </div>
+
+        <div class="hero-block">
+          <div class="hero-head">
+            <span class="label" data-text="epfHeroLabel">Projected EPF (8.25%)</span>
+            <span id="epfHorizonPill" class="status-pill" data-status="neutral">In 10 yrs</span>
+          </div>
+          <output id="epfValue" class="hero-out accent-text" dir="ltr">₹0</output>
+          <span id="epfSub" class="sub-metric num"></span>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <span id="combinedLabel" class="muted">Projected total (Gratuity + EPF)</span>
+        <strong id="totalProjectedValue" class="num" dir="ltr">₹0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="basicInput" class="label" data-text="basicLabel">Monthly Basic + DA (₹)</label>
+          <small id="basicHint" class="muted num"></small>
+        </div>
+        <div class="stepper">
+          <button id="basicDown" type="button" aria-label="−5,000">−5k</button>
+          <input id="basicInput" type="number" inputmode="numeric" min="5000" max="1000000" step="1000" value="50000">
+          <button id="basicUp" type="button" aria-label="+5,000">+5k</button>
+        </div>
+        <input id="basicRange" type="range" min="10000" max="300000" step="1000" value="50000" aria-label="Monthly Basic plus DA slider">
+        <small id="basicCapWarn" class="cap-warn num" hidden></small>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="yearsInput" class="label" data-text="yearsLabel">Completed Years</label>
+          <div class="stepper">
+            <button id="yearsDown" type="button" aria-label="−1 yr">−1</button>
+            <input id="yearsInput" type="number" inputmode="numeric" min="0" max="45" step="1" value="5">
+            <button id="yearsUp" type="button" aria-label="+1 yr">+1</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="monthsInput" class="label" data-text="monthsLabel">Extra Months</label>
+          <div class="stepper">
+            <button id="monthsDown" type="button" aria-label="−1 month">−1</button>
+            <input id="monthsInput" type="number" inputmode="numeric" min="0" max="11" step="1" value="7">
+            <button id="monthsUp" type="button" aria-label="+1 month">+1</button>
+          </div>
+        </div>
+      </div>
+      <small id="roundingNote" class="muted num"></small>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="epfBalInput" class="label" data-text="epfBalLabel">Current EPF Balance (₹)</label>
+          <div class="stepper">
+            <button id="epfBalDown" type="button" aria-label="−50,000">−50k</button>
+            <input id="epfBalInput" type="number" inputmode="numeric" min="0" max="50000000" step="10000" value="350000">
+            <button id="epfBalUp" type="button" aria-label="+50,000">+50k</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="projInput" class="label" data-text="projLabel">EPF Projection Horizon (Years)</label>
+          <div class="stepper">
+            <button id="projDown" type="button" aria-label="−1 yr">−1</button>
+            <input id="projInput" type="number" inputmode="numeric" min="1" max="40" step="1" value="10">
+            <button id="projUp" type="button" aria-label="+1 yr">+1</button>
+          </div>
+          <div class="pill-row" role="group" aria-label="Quick projection years">
+            <button type="button" class="pill-sm" data-proj="5">5y</button>
+            <button type="button" class="pill-sm" data-proj="10">10y</button>
+            <button type="button" class="pill-sm" data-proj="15">15y</button>
+            <button type="button" class="pill-sm" data-proj="20">20y</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hike-row">
+        <span class="label" data-text="hikeLabel">Annual Basic+DA Growth</span>
+        <div class="pill-row" role="group" aria-label="Annual Basic growth rate">
+          <button type="button" class="pill-sm" data-hike="0">0%</button>
+          <button type="button" class="pill-sm" data-hike="5">5%</button>
+          <button type="button" class="pill-sm" data-hike="8">8%</button>
+          <button type="button" class="pill-sm" data-hike="10">10%</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 id="chartTitle" class="chart-title">EPF &amp; Gratuity Growth (10 yrs @ 8.25%)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-epf"></i><span data-text="legendEpf">EPF Balance</span></span>
+          <span class="leg-item"><i class="swatch swatch-prin"></i><span data-text="legendPrincipal">Principal</span></span>
+          <span class="leg-item"><i class="swatch swatch-grat"></i><span data-text="legendGratuity">Gratuity</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="growthSvg" viewBox="0 0 640 246" role="img" aria-label="EPF and Gratuity compounding growth chart"></svg>
+      </div>
+
+      <div class="inspect-bar">
+        <label for="inspectYear" class="label" data-text="inspectLabel">Inspect year</label>
+        <strong id="inspectYearVal" class="num" dir="ltr">Year 10</strong>
+      </div>
+      <input id="inspectYear" type="range" min="0" max="10" step="1" value="10">
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdGratuity">Gratuity (Tax-Free / Excess)</span>
+          <strong id="bdGratuity" class="num" dir="ltr">₹0</strong>
+          <small id="bdGratuityNote" class="muted num"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdMonthlyEpf">Monthly EPF (Emp + Er)</span>
+          <strong id="bdMonthlyEpf" class="num" dir="ltr">₹0</strong>
+          <small id="bdMonthlySplit" class="muted num"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdPrincipal">EPF Principal</span>
+          <strong id="bdPrincipal" class="num" dir="ltr">₹0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdInterest">EPF 8.25% Interest</span>
+          <strong id="bdInterest" class="num accent-text" dir="ltr">₹0</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Statutory Formula Options</h3>
+      <span class="help-sub" data-text="gratuityModeLabel">Gratuity establishment rule</span>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-gratuity-mode="covered" data-text="gratuityCovered">Covered Est. 10+ staff (15/26, &gt;6m rounds up)</button>
+        <button type="button" class="rule-btn" data-gratuity-mode="uncovered" data-text="gratuityUncovered">Uncovered Est. (15/30, completed yrs)</button>
+      </div>
+      <span class="help-sub" data-text="epfModeLabel">EPF wage ceiling rule</span>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-epf-mode="full" data-text="epfModeFull">Full Basic+DA (12% + EPS capped ₹1,250/mo)</button>
+        <button type="button" class="rule-btn" data-epf-mode="capped15k" data-text="epfModeCapped">Capped at ₹15,000/mo (₹1,800 + ₹550/mo)</button>
+      </div>
+      <p data-text="rulesNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=in-gratuity-epf&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class India-specific app: UI supports native Hindi (hi) + English (en).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "IN Gratuity & EPF Calc",
+    "regionBadge": "IN Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "gratuityHeroLabel": "Current Gratuity",
+    "epfHeroLabel": "Projected EPF (8.25%)",
+    "statusEligible": "Eligible (≥ 5 yrs)",
+    "statusNear": "Near 5-yr rule (4y 8m+)",
+    "statusIneligible": "Under 5 yrs (< 5 yrs)",
+    "statusCapped": "Above ₹20L tax-free cap",
+    "gratuitySubEligible": "{yrs} yrs formula · Tax-free (≤ ₹20L)",
+    "gratuitySubCapped": "{yrs} yrs formula · {excess} above ₹20L cap",
+    "gratuitySubIneligible": "Statutory ₹0 now · At 5 yrs: {proj5}",
+    "epfHorizonPill": "In {n} yrs",
+    "epfSubLine": "{mo}/mo deposit · {int} interest",
+    "combinedLabel": "Projected total in {n} yrs (Gratuity + EPF)",
+    "basicLabel": "Monthly Basic + DA (₹)",
+    "basicHint": "= {compact}/mo · Emp EPF {emp}/mo",
+    "basicCapWarn": "Annual Emp EPF ({yr}) exceeds ₹2.5L tax-free cap",
+    "yearsLabel": "Completed Years",
+    "monthsLabel": "Extra Months",
+    "roundingExact": "{y}y {m}m → counts as {r} yrs (≤ 6m rounds down)",
+    "roundingUp": "{y}y {m}m → counts as {r} yrs (> 6m rounds up)",
+    "roundingUncovered": "{y}y {m}m → counts as {r} completed yrs (15/30)",
+    "epfBalLabel": "Current EPF Balance (₹)",
+    "projLabel": "EPF Projection Horizon (Years)",
+    "projUnit": "yrs",
+    "hikeLabel": "Annual Basic+DA Growth",
+    "chartTitle": "EPF & Gratuity Growth ({n} yrs @ 8.25%)",
+    "legendEpf": "EPF Balance",
+    "legendPrincipal": "Principal",
+    "legendGratuity": "Gratuity",
+    "inspectLabel": "Inspect year",
+    "inspectYearVal": "Year {y}",
+    "bdGratuity": "Gratuity (Tax-Free / Excess)",
+    "bdMonthlyEpf": "Monthly EPF (Emp + Er)",
+    "bdPrincipal": "EPF Principal",
+    "bdInterest": "EPF 8.25% Interest",
+    "bdCapExcess": "+{excess} >₹20L",
+    "bdNoExcess": "100% tax-free",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimation only (India 2025–2026: Payment of Gratuity Act 1972 ₹20L cap & EPFO 8.25%). Not official legal, tax, or financial advice.",
+    "rulesHeading": "Statutory Formula Options",
+    "gratuityModeLabel": "Gratuity establishment rule",
+    "gratuityCovered": "Covered Est. 10+ staff (15/26, >6m rounds up)",
+    "gratuityUncovered": "Uncovered Est. (15/30, completed yrs)",
+    "epfModeLabel": "EPF wage ceiling rule",
+    "epfModeFull": "Full Basic+DA (12% + EPS capped ₹1,250/mo)",
+    "epfModeCapped": "Capped at ₹15,000/mo (₹1,800 + ₹550/mo)",
+    "rulesNote": "Gratuity follows (15/26) × (Basic+DA) × Years with a 5-year minimum and ₹20 Lakh Sec 10(10) tax-free ceiling. EPF compounds at 8.25% p.a. on monthly running balances credited annually; annual employee EPF above ₹2.5 Lakh attracts tax on excess interest.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for India (IN) salaried Gratuity & EPF rules using 2025–2026 statutory constants (Payment of Gratuity Act 1972, IT Act Sec 10(10), EPFO 8.25% rate, ₹15,000 EPS cap). All numbers stay on your device; verify final payouts with your employer, EPFO passbook, or CA.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "IN Gratuity & EPF Calc (India)\nBasic+DA: {basic}/mo · Service: {yrs}y {mos}m ({rYrs}y)\nCurrent Gratuity: {grat} ({gratNote})\nEPF in {proj} yrs @ 8.25% ({hike}% hike): {epf}\nProjected Total: {total}"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "भारत ग्रेच्युटी और EPF कैलकुलेटर",
+    "regionBadge": "केवल भारत (IN)",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता और नियम",
+    "close": "बंद करें",
+    "share": "शेयर करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
+    "gratuityHeroLabel": "वर्तमान ग्रेच्युटी",
+    "epfHeroLabel": "अनुमानित EPF (8.25%)",
+    "statusEligible": "पात्र (≥ 5 वर्ष)",
+    "statusNear": "5 वर्ष के करीब (4व 8माह+)",
+    "statusIneligible": "5 वर्ष से कम",
+    "statusCapped": "₹20L कर-मुक्त सीमा से ऊपर",
+    "gratuitySubEligible": "{yrs} वर्ष सूत्र · कर-मुक्त (≤ ₹20L)",
+    "gratuitySubCapped": "{yrs} वर्ष सूत्र · ₹20L सीमा से {excess} अधिक",
+    "gratuitySubIneligible": "अभी वैधानिक ₹0 · 5 वर्ष पर: {proj5}",
+    "epfHorizonPill": "{n} वर्ष में",
+    "epfSubLine": "{mo}/माह जमा · {int} ब्याज",
+    "combinedLabel": "{n} वर्षों में कुल अनुमान (ग्रेच्युटी + EPF)",
+    "basicLabel": "मासिक Basic + DA (₹)",
+    "basicHint": "= {compact}/माह · कर्मचारी EPF {emp}/माह",
+    "basicCapWarn": "वार्षिक कर्मचारी EPF ({yr}) ₹2.5L कर-मुक्त सीमा से अधिक है",
+    "yearsLabel": "पूर्ण वर्ष",
+    "monthsLabel": "अतिरिक्त माह",
+    "roundingExact": "{y}व {m}माह → {r} वर्ष गिना जाएगा (≤ 6 माह नीचे)",
+    "roundingUp": "{y}व {m}माह → {r} वर्ष गिना जाएगा (> 6 माह ऊपर)",
+    "roundingUncovered": "{y}व {m}माह → {r} पूर्ण वर्ष (15/30)",
+    "epfBalLabel": "वर्तमान EPF बैलेंस (₹)",
+    "projLabel": "EPF अनुमान अवधि (वर्ष)",
+    "projUnit": "वर्ष",
+    "hikeLabel": "वार्षिक Basic+DA वृद्धि",
+    "chartTitle": "EPF और ग्रेच्युटी वृद्धि ({n} वर्ष @ 8.25%)",
+    "legendEpf": "EPF बैलेंस",
+    "legendPrincipal": "मूल योगदान",
+    "legendGratuity": "ग्रेच्युटी",
+    "inspectLabel": "वर्ष देखें",
+    "inspectYearVal": "वर्ष {y}",
+    "bdGratuity": "ग्रेच्युटी (कर-मुक्त / अतिरिक्त)",
+    "bdMonthlyEpf": "मासिक EPF (कर्मचारी + नियोक्ता)",
+    "bdPrincipal": "EPF मूलधन",
+    "bdInterest": "EPF 8.25% ब्याज",
+    "bdCapExcess": "+{excess} >₹20L",
+    "bdNoExcess": "100% कर-मुक्त",
+    "copySummary": "सारांश कॉपी करें",
+    "reset": "रीसेट",
+    "copied": "सारांश क्लिपबोर्ड पर कॉपी हो गया।",
+    "copyFallback": "कॉपी नहीं हो सका। कृपया स्क्रीन से चुनकर कॉपी करें।",
+    "resetDone": "इनपुट रीसेट हो गए।",
+    "undo": "पूर्ववत करें",
+    "disclaimerShort": "केवल स्थानीय अनुमान हेतु (भारत 2025–2026: ग्रेच्युटी अधिनियम 1972 ₹20L सीमा और EPFO 8.25%)। यह आधिकारिक कानूनी, कर या वित्तीय सलाह नहीं है।",
+    "rulesHeading": "वैधानिक सूत्र विकल्प",
+    "gratuityModeLabel": "ग्रेच्युटी संस्थान नियम",
+    "gratuityCovered": "कवर्ड (10+ कर्मी: 15/26, >6 माह राउंड-अप)",
+    "gratuityUncovered": "नॉन-कवर्ड (15/30, पूर्ण वर्ष)",
+    "epfModeLabel": "EPF वेतन सीमा नियम",
+    "epfModeFull": "पूर्ण Basic+DA (12% + EPS सीमा ₹1,250/माह)",
+    "epfModeCapped": "₹15,000/माह पर सीमित (₹1,800 + ₹550/माह)",
+    "rulesNote": "ग्रेच्युटी (15/26) × (Basic+DA) × वर्ष के सूत्र से 5 वर्ष की न्यूनतम सेवा और धारा 10(10) के तहत ₹20 लाख कर-मुक्त सीमा के साथ तय होती है। EPF में 8.25% वार्षिक दर से मासिक बैलेंस पर सालाना चक्रवृद्धि ब्याज जुड़ता है; ₹2.5 लाख/वर्ष से अधिक कर्मचारी योगदान के ब्याज पर कर लगता है।",
+    "regionHeading": "लागू क्षेत्र और अस्वीकरण",
+    "regionNotice": "यह विशेष रूप से भारत (IN) के वेतनभोगी कर्मचारियों के ग्रेच्युटी और EPF नियमों (2025–2026 वैधानिक स्थिरांक: Payment of Gratuity Act 1972, IT Act Sec 10(10), EPFO 8.25% ब्याज, ₹15,000 EPS सीमा) के लिए बना है। सारा डेटा केवल आपके डिवाइस में रहता है; अंतिम भुगतान की पुष्टि नियोक्ता, EPFO पासबुक या CA से करें।",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "summaryTemplate": "भारत ग्रेच्युटी और EPF कैलकुलेटर (IN)\nBasic+DA: {basic}/माह · सेवा: {yrs}व {mos}माह ({rYrs}व)\nवर्तमान ग्रेच्युटी: {grat} ({gratNote})\n{proj} वर्ष में EPF @ 8.25% ({hike}% वृद्धि): {epf}\nकुल अनुमान: {total}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Official India statutory constants (2025–2026):
+// - Payment of Gratuity Act, 1972 Sec 4(2) & (Amendment) Act, 2018 / IT Act Sec 10(10): ₹20,00,000 cap
+// - EPFO interest rate (FY 2024–25 / 2025–26): 8.25% p.a. on monthly running balance, credited annually
+// - EPS wage ceiling: ₹15,000/month (8.33% capped at ₹1,250/month)
+// - Finance Act 2021 Sec 10(11)/10(12) proviso: ₹2,50,000/yr employee EPF tax-free interest cap
+const GRATUITY_TAX_FREE_CAP = 2000000;
+const GRATUITY_MIN_YEARS = 5;
+const EPF_RATE_PCT = 8.25;
+const EPF_ANNUAL_RATE = 0.0825;
+const EPS_WAGE_CAP = 15000;
+const EPS_MAX_MONTHLY = 1250;
+const EPF_EMP_TAX_CAP_YEARLY = 250000;
+
+function clampInt(value, min, max, fallback) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function normalizeConfig(raw = {}) {
+  return {
+    schemaVersion: 1,
+    basicDA: clampInt(raw.basicDA, 5000, 1000000, 50000),
+    serviceYears: clampInt(raw.serviceYears, 0, 45, 5),
+    serviceMonths: clampInt(raw.serviceMonths, 0, 11, 7),
+    existingEpf: clampInt(raw.existingEpf, 0, 50000000, 350000),
+    projectYears: clampInt(raw.projectYears, 1, 40, 10),
+    salaryGrowthPct: clampInt(raw.salaryGrowthPct, 0, 20, 5),
+    gratuityMode: raw.gratuityMode === 'uncovered' ? 'uncovered' : 'covered',
+    epfMode: raw.epfMode === 'capped15k' ? 'capped15k' : 'full',
+    inspectYear: clampInt(raw.inspectYear, 0, 40, 10)
+  };
+}
+
+function computeGratuity(cfg) {
+  const c = normalizeConfig(cfg);
+  const totalMonths = c.serviceYears * 12 + c.serviceMonths;
+  // Covered establishments (Sec 4(2)): > 6 months in last year rounds up.
+  // Uncovered establishments (Sec 10(10)(iii)): only completed years count.
+  const roundedYears = c.gratuityMode === 'covered'
+    ? (c.serviceMonths > 6 ? c.serviceYears + 1 : c.serviceYears)
+    : c.serviceYears;
+  const divisor = c.gratuityMode === 'covered' ? 26 : 30;
+  const formulaAmount = Math.round((15 / divisor) * c.basicDA * roundedYears);
+  const eligible = c.serviceYears >= GRATUITY_MIN_YEARS;
+  // Judicial 4y 240d interpretation (~56 months) for awareness when under 5 full years
+  const nearFiveYr = !eligible && totalMonths >= 56;
+  const statutoryPayable = eligible ? formulaAmount : 0;
+  const taxFreeAmount = eligible ? Math.min(GRATUITY_TAX_FREE_CAP, statutoryPayable) : 0;
+  const taxableExcess = eligible ? Math.max(0, statutoryPayable - GRATUITY_TAX_FREE_CAP) : 0;
+  const capExceeded = statutoryPayable > GRATUITY_TAX_FREE_CAP;
+  const projectedAtFiveYears = Math.round((15 / divisor) * c.basicDA * GRATUITY_MIN_YEARS);
+  const status = capExceeded
+    ? 'capped'
+    : eligible
+      ? 'eligible'
+      : nearFiveYr
+        ? 'near'
+        : 'ineligible';
+
+  return {
+    basicDA: c.basicDA,
+    years: c.serviceYears,
+    months: c.serviceMonths,
+    roundedYears,
+    divisor,
+    eligible,
+    nearFiveYr,
+    formulaAmount,
+    statutoryPayable,
+    taxFreeAmount,
+    taxableExcess,
+    capExceeded,
+    projectedAtFiveYears,
+    status
+  };
+}
+
+function computeMonthlyEpfSplit(basicDA, epfMode) {
+  const wage = epfMode === 'capped15k' ? Math.min(basicDA, EPS_WAGE_CAP) : basicDA;
+  const employeeMonthly = Math.round(wage * 0.12);
+  const employerTotal12 = Math.round(wage * 0.12);
+  const epsMonthly = wage > EPS_WAGE_CAP
+    ? EPS_MAX_MONTHLY
+    : Math.min(EPS_MAX_MONTHLY, Math.round(wage * 0.0833));
+  const employerEpfMonthly = Math.max(0, employerTotal12 - epsMonthly);
+  const totalEpfMonthly = employeeMonthly + employerEpfMonthly;
+  const annualEmployeeEpf = employeeMonthly * 12;
+  return {
+    wage,
+    employeeMonthly,
+    epsMonthly,
+    employerEpfMonthly,
+    totalEpfMonthly,
+    annualEmployeeEpf,
+    exceedsTaxFreeEmpCap: annualEmployeeEpf > EPF_EMP_TAX_CAP_YEARLY
+  };
+}
+
+function computeEpfProjection(cfg) {
+  const c = normalizeConfig(cfg);
+  const currentSplit = computeMonthlyEpfSplit(c.basicDA, c.epfMode);
+  const currentGratuity = computeGratuity(c);
+  const monthlyRate = EPF_ANNUAL_RATE / 12;
+
+  let balance = c.existingEpf;
+  let totalEmployeeAdded = 0;
+  let totalEmployerAdded = 0;
+  let totalInterest = 0;
+
+  const series = [{
+    year: 0,
+    basicDA: c.basicDA,
+    balance,
+    principal: c.existingEpf,
+    interest: 0,
+    gratuity: currentGratuity.statutoryPayable
+  }];
+
+  let lastFutureGratuity = currentGratuity;
+
+  for (let y = 1; y <= c.projectYears; y++) {
+    const yearBasicDA = Math.round(c.basicDA * Math.pow(1 + c.salaryGrowthPct / 100, y - 1));
+    const split = computeMonthlyEpfSplit(yearBasicDA, c.epfMode);
+    let running = balance;
+    let yearInterest = 0;
+    let yearEmp = 0;
+    let yearEr = 0;
+    for (let m = 0; m < 12; m++) {
+      running += split.totalEpfMonthly;
+      yearInterest += running * monthlyRate;
+      yearEmp += split.employeeMonthly;
+      yearEr += split.employerEpfMonthly;
+    }
+    const creditedInterest = Math.round(yearInterest);
+    balance = running + creditedInterest;
+    totalEmployeeAdded += yearEmp;
+    totalEmployerAdded += yearEr;
+    totalInterest += creditedInterest;
+
+    const endBasicDA = Math.round(c.basicDA * Math.pow(1 + c.salaryGrowthPct / 100, y));
+    lastFutureGratuity = computeGratuity({
+      ...c,
+      basicDA: endBasicDA,
+      serviceYears: c.serviceYears + y
+    });
+
+    series.push({
+      year: y,
+      basicDA: endBasicDA,
+      balance,
+      principal: c.existingEpf + totalEmployeeAdded + totalEmployerAdded,
+      interest: totalInterest,
+      gratuity: lastFutureGratuity.statutoryPayable
+    });
+  }
+
+  return {
+    currentSplit,
+    openingBalance: c.existingEpf,
+    finalBalance: balance,
+    totalPrincipal: c.existingEpf + totalEmployeeAdded + totalEmployerAdded,
+    totalEmployeeAdded,
+    totalEmployerAdded,
+    totalInterest,
+    futureGratuity: lastFutureGratuity,
+    series
+  };
+}
+
+function computeCalculation(raw = {}) {
+  const config = normalizeConfig(raw);
+  config.inspectYear = Math.min(config.projectYears, config.inspectYear);
+  const gratuity = computeGratuity(config);
+  const epf = computeEpfProjection(config);
+  const inspected = epf.series[config.inspectYear] || epf.series[epf.series.length - 1];
+  return {
+    config,
+    gratuity,
+    epf,
+    inspected,
+    combinedNow: gratuity.statutoryPayable + config.existingEpf,
+    combinedProjected: epf.finalBalance + epf.futureGratuity.statutoryPayable
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    GRATUITY_TAX_FREE_CAP,
+    GRATUITY_MIN_YEARS,
+    EPF_RATE_PCT,
+    EPF_ANNUAL_RATE,
+    EPS_WAGE_CAP,
+    EPS_MAX_MONTHLY,
+    EPF_EMP_TAX_CAP_YEARLY,
+    normalizeConfig,
+    computeGratuity,
+    computeMonthlyEpfSplit,
+    computeEpfProjection,
+    computeCalculation
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'in-gratuity-epf.language';
+const stateKey = 'in-gratuity-epf.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  basicDA: 50000,
+  serviceYears: 5,
+  serviceMonths: 7,
+  existingEpf: 350000,
+  projectYears: 10,
+  salaryGrowthPct: 5,
+  gratuityMode: 'covered',
+  epfMode: 'full',
+  inspectYear: 10
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:in-gratuity-epf:v001:' + stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:in-gratuity-epf:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:in-gratuity-epf:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatInr(amount) {
+  return '₹' + Math.round(amount).toLocaleString('en-IN');
+}
+
+function formatCompactInr(amount) {
+  const n = Math.abs(amount);
+  const sign = amount < 0 ? '−' : '';
+  if (n >= 10000000) return sign + '₹' + (n / 10000000).toFixed(2) + ' Cr';
+  if (n >= 100000) return sign + '₹' + (n / 100000).toFixed(2) + ' L';
+  if (n >= 1000) return sign + '₹' + (n / 1000).toFixed(1) + 'k';
+  return sign + '₹' + Math.round(n);
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'in-gratuity-epf', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:in-gratuity-epf:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:in-gratuity-epf:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function formatAxisLabel(val) {
+  if (val === 0) return '0';
+  if (val >= 10000000) return (val / 10000000).toFixed(val % 10000000 === 0 ? 0 : 1) + 'Cr';
+  if (val >= 100000) return (val / 100000).toFixed(val % 100000 === 0 ? 0 : 1) + 'L';
+  return Math.round(val / 1000) + 'k';
+}
+
+function renderChart(result) {
+  const svg = el('growthSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 246;
+  const pad = { top: 20, right: 20, bottom: 28, left: 56 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const { series } = result.epf;
+  const maxYear = Math.max(1, result.config.projectYears);
+  const rawMax = Math.max(100000, ...series.map(p => Math.max(p.balance, p.gratuity)));
+  const maxY = rawMax * 1.1;
+
+  const xOf = yr => pad.left + (yr / maxYear) * plotW;
+  const yOf = val => pad.top + (1 - Math.min(maxY, Math.max(0, val)) / maxY) * plotH;
+
+  const nodes = [];
+
+  // 4 horizontal grid steps
+  for (let i = 0; i <= 4; i++) {
+    const val = (maxY * i) / 4;
+    const y = yOf(val);
+    nodes.push(svgEl('line', {
+      x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+      stroke: '#e2e0d5', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x: pad.left - 8, y: y + 4,
+      'text-anchor': 'end', fill: '#5b665e', 'font-size': 11
+    }, formatAxisLabel(val)));
+  }
+
+  // X-axis year ticks
+  const step = maxYear <= 5 ? 1 : maxYear <= 15 ? 3 : maxYear <= 25 ? 5 : 10;
+  for (let yr = 0; yr <= maxYear; yr += step) {
+    nodes.push(svgEl('text', {
+      x: xOf(yr), y: H - 8, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 11
+    }, yr + 'y'));
+  }
+  if (maxYear % step !== 0) {
+    nodes.push(svgEl('text', {
+      x: xOf(maxYear), y: H - 8, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 11
+    }, maxYear + 'y'));
+  }
+
+  // ₹20L Gratuity tax-free cap line (when within chart range)
+  if (GRATUITY_TAX_FREE_CAP <= maxY) {
+    const cy = yOf(GRATUITY_TAX_FREE_CAP);
+    nodes.push(svgEl('line', {
+      x1: pad.left, y1: cy, x2: W - pad.right, y2: cy,
+      stroke: '#9a5b13', 'stroke-width': 1, 'stroke-dasharray': '3 3', 'stroke-opacity': 0.7
+    }));
+    nodes.push(svgEl('text', {
+      x: W - pad.right - 2, y: cy - 4,
+      'text-anchor': 'end', fill: '#9a5b13', 'font-size': 10, 'font-weight': 600
+    }, '₹20L Cap'));
+  }
+
+  // EPF area under balance curve
+  const areaPts = [
+    `${xOf(0).toFixed(1)},${yOf(0).toFixed(1)}`,
+    ...series.map(p => `${xOf(p.year).toFixed(1)},${yOf(p.balance).toFixed(1)}`),
+    `${xOf(maxYear).toFixed(1)},${yOf(0).toFixed(1)}`
+  ].join(' ');
+  nodes.push(svgEl('polygon', {
+    fill: '#2f5746', 'fill-opacity': 0.08, points: areaPts
+  }));
+
+  // Principal dashed polyline
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#7b847d', 'stroke-width': 1.8, 'stroke-dasharray': '5 4',
+    points: series.map(p => `${xOf(p.year).toFixed(1)},${yOf(p.principal).toFixed(1)}`).join(' ')
+  }));
+
+  // Gratuity trajectory polyline
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#9a6d1f', 'stroke-width': 2.2, 'stroke-linejoin': 'round',
+    points: series.map(p => `${xOf(p.year).toFixed(1)},${yOf(p.gratuity).toFixed(1)}`).join(' ')
+  }));
+
+  // EPF total balance polyline
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#2f5746', 'stroke-width': 2.8, 'stroke-linejoin': 'round',
+    points: series.map(p => `${xOf(p.year).toFixed(1)},${yOf(p.balance).toFixed(1)}`).join(' ')
+  }));
+
+  // Inspected year marker
+  const insp = result.inspected;
+  const ix = xOf(insp.year);
+  nodes.push(svgEl('line', {
+    x1: ix, y1: pad.top, x2: ix, y2: H - pad.bottom,
+    stroke: '#252f28', 'stroke-width': 1, 'stroke-opacity': 0.35
+  }));
+  nodes.push(svgEl('circle', {
+    cx: ix, cy: yOf(insp.balance), r: 5.5,
+    fill: '#fffef9', stroke: '#2f5746', 'stroke-width': 2.5
+  }));
+  nodes.push(svgEl('circle', {
+    cx: ix, cy: yOf(insp.gratuity), r: 4.5,
+    fill: '#fffef9', stroke: '#9a6d1f', 'stroke-width': 2
+  }));
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = computeCalculation(state);
+  state = result.config;
+  const { gratuity, epf, inspected } = result;
+
+  // Gratuity Hero block
+  const gPill = el('gratuityStatusPill');
+  const gStatusMap = {
+    eligible: t.statusEligible,
+    near: t.statusNear,
+    ineligible: t.statusIneligible,
+    capped: t.statusCapped
+  };
+  gPill.dataset.status = gratuity.status;
+  gPill.textContent = gStatusMap[gratuity.status];
+  el('gratuityValue').textContent = formatInr(gratuity.statutoryPayable);
+  if (!gratuity.eligible) {
+    el('gratuitySub').textContent = t.gratuitySubIneligible
+      .replace('{proj5}', formatCompactInr(gratuity.projectedAtFiveYears));
+  } else if (gratuity.capExceeded) {
+    el('gratuitySub').textContent = t.gratuitySubCapped
+      .replace('{yrs}', String(gratuity.roundedYears))
+      .replace('{excess}', formatCompactInr(gratuity.taxableExcess));
+  } else {
+    el('gratuitySub').textContent = t.gratuitySubEligible
+      .replace('{yrs}', String(gratuity.roundedYears));
+  }
+
+  // EPF Hero block
+  el('epfHorizonPill').textContent = t.epfHorizonPill.replace('{n}', String(state.projectYears));
+  el('epfValue').textContent = formatInr(epf.finalBalance);
+  el('epfSub').textContent = t.epfSubLine
+    .replace('{mo}', formatInr(epf.currentSplit.totalEpfMonthly))
+    .replace('{int}', formatCompactInr(epf.totalInterest));
+
+  el('combinedLabel').textContent = t.combinedLabel.replace('{n}', String(state.projectYears));
+  el('totalProjectedValue').textContent = formatInr(result.combinedProjected);
+
+  // Controls sync
+  const basicInput = el('basicInput');
+  if (document.activeElement !== basicInput) basicInput.value = String(state.basicDA);
+  el('basicRange').value = String(Math.min(300000, Math.max(10000, state.basicDA)));
+  el('basicHint').textContent = t.basicHint
+    .replace('{compact}', formatCompactInr(state.basicDA))
+    .replace('{emp}', formatInr(epf.currentSplit.employeeMonthly));
+
+  const capWarn = el('basicCapWarn');
+  if (epf.currentSplit.exceedsTaxFreeEmpCap) {
+    capWarn.hidden = false;
+    capWarn.textContent = t.basicCapWarn.replace('{yr}', formatCompactInr(epf.currentSplit.annualEmployeeEpf));
+  } else {
+    capWarn.hidden = true;
+  }
+
+  const yearsInput = el('yearsInput');
+  if (document.activeElement !== yearsInput) yearsInput.value = String(state.serviceYears);
+  const monthsInput = el('monthsInput');
+  if (document.activeElement !== monthsInput) monthsInput.value = String(state.serviceMonths);
+
+  const roundKey = state.gratuityMode === 'uncovered'
+    ? 'roundingUncovered'
+    : state.serviceMonths > 6 ? 'roundingUp' : 'roundingExact';
+  el('roundingNote').textContent = t[roundKey]
+    .replace('{y}', String(state.serviceYears))
+    .replace('{m}', String(state.serviceMonths))
+    .replace('{r}', String(gratuity.roundedYears));
+
+  const epfBalInput = el('epfBalInput');
+  if (document.activeElement !== epfBalInput) epfBalInput.value = String(state.existingEpf);
+  const projInput = el('projInput');
+  if (document.activeElement !== projInput) projInput.value = String(state.projectYears);
+
+  for (const btn of document.querySelectorAll('[data-proj]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.proj) === state.projectYears));
+  }
+  for (const btn of document.querySelectorAll('[data-hike]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.hike) === state.salaryGrowthPct));
+  }
+  for (const btn of document.querySelectorAll('[data-gratuity-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.gratuityMode === state.gratuityMode));
+  }
+  for (const btn of document.querySelectorAll('[data-epf-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.epfMode === state.epfMode));
+  }
+
+  // Chart & inspector
+  el('chartTitle').textContent = t.chartTitle.replace('{n}', String(state.projectYears));
+  const inspSlider = el('inspectYear');
+  inspSlider.max = String(state.projectYears);
+  inspSlider.value = String(inspected.year);
+  el('inspectYearVal').textContent = t.inspectYearVal.replace('{y}', String(inspected.year));
+
+  el('bdGratuity').textContent = formatInr(inspected.gratuity);
+  const inspExcess = Math.max(0, inspected.gratuity - GRATUITY_TAX_FREE_CAP);
+  el('bdGratuityNote').textContent = inspected.gratuity === 0
+    ? t.statusIneligible
+    : inspExcess > 0
+      ? t.bdCapExcess.replace('{excess}', formatCompactInr(inspExcess))
+      : t.bdNoExcess;
+
+  el('bdMonthlyEpf').textContent = formatInr(epf.currentSplit.totalEpfMonthly);
+  el('bdMonthlySplit').textContent = `${formatInr(epf.currentSplit.employeeMonthly)} + ${formatInr(epf.currentSplit.employerEpfMonthly)}`;
+  el('bdPrincipal').textContent = formatInr(inspected.principal);
+  el('bdInterest').textContent = formatInr(inspected.interest);
+
+  renderChart(result);
+}
+
+function patchState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+el('basicDown').onclick = () => patchState({ basicDA: state.basicDA - 5000 });
+el('basicUp').onclick = () => patchState({ basicDA: state.basicDA + 5000 });
+el('basicInput').oninput = () => {
+  const v = Number(el('basicInput').value);
+  if (Number.isFinite(v) && v >= 5000) patchState({ basicDA: v });
+};
+el('basicInput').onblur = () => { el('basicInput').value = String(state.basicDA); };
+el('basicRange').oninput = () => patchState({ basicDA: Number(el('basicRange').value) });
+
+el('yearsDown').onclick = () => patchState({ serviceYears: state.serviceYears - 1 });
+el('yearsUp').onclick = () => patchState({ serviceYears: state.serviceYears + 1 });
+el('yearsInput').oninput = () => {
+  const v = Number(el('yearsInput').value);
+  if (Number.isFinite(v) && v >= 0) patchState({ serviceYears: v });
+};
+el('yearsInput').onblur = () => { el('yearsInput').value = String(state.serviceYears); };
+
+el('monthsDown').onclick = () => {
+  if (state.serviceMonths === 0 && state.serviceYears > 0) {
+    patchState({ serviceYears: state.serviceYears - 1, serviceMonths: 11 });
+  } else {
+    patchState({ serviceMonths: state.serviceMonths - 1 });
+  }
+};
+el('monthsUp').onclick = () => {
+  if (state.serviceMonths === 11 && state.serviceYears < 45) {
+    patchState({ serviceYears: state.serviceYears + 1, serviceMonths: 0 });
+  } else {
+    patchState({ serviceMonths: state.serviceMonths + 1 });
+  }
+};
+el('monthsInput').oninput = () => {
+  const v = Number(el('monthsInput').value);
+  if (Number.isFinite(v) && v >= 0) patchState({ serviceMonths: v });
+};
+el('monthsInput').onblur = () => { el('monthsInput').value = String(state.serviceMonths); };
+
+el('epfBalDown').onclick = () => patchState({ existingEpf: state.existingEpf - 50000 });
+el('epfBalUp').onclick = () => patchState({ existingEpf: state.existingEpf + 50000 });
+el('epfBalInput').oninput = () => {
+  const v = Number(el('epfBalInput').value);
+  if (Number.isFinite(v) && v >= 0) patchState({ existingEpf: v });
+};
+el('epfBalInput').onblur = () => { el('epfBalInput').value = String(state.existingEpf); };
+
+el('projDown').onclick = () => {
+  const next = Math.max(1, state.projectYears - 1);
+  patchState({ projectYears: next, inspectYear: next });
+};
+el('projUp').onclick = () => {
+  const next = Math.min(40, state.projectYears + 1);
+  patchState({ projectYears: next, inspectYear: next });
+};
+el('projInput').oninput = () => {
+  const v = Number(el('projInput').value);
+  if (Number.isFinite(v) && v >= 1) patchState({ projectYears: v, inspectYear: Math.min(40, Math.round(v)) });
+};
+el('projInput').onblur = () => { el('projInput').value = String(state.projectYears); };
+
+for (const btn of document.querySelectorAll('[data-proj]')) {
+  btn.onclick = () => {
+    const yrs = Number(btn.dataset.proj);
+    patchState({ projectYears: yrs, inspectYear: yrs });
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-hike]')) {
+  btn.onclick = () => patchState({ salaryGrowthPct: Number(btn.dataset.hike) });
+}
+
+for (const btn of document.querySelectorAll('[data-gratuity-mode]')) {
+  btn.onclick = () => patchState({ gratuityMode: btn.dataset.gratuityMode });
+}
+
+for (const btn of document.querySelectorAll('[data-epf-mode]')) {
+  btn.onclick = () => patchState({ epfMode: btn.dataset.epfMode });
+}
+
+el('inspectYear').oninput = () => patchState({ inspectYear: Number(el('inspectYear').value) });
+
+function scrubSvg(clientX) {
+  const svg = el('growthSvg');
+  if (!svg) return;
+  const rect = svg.getBoundingClientRect();
+  if (!rect.width) return;
+  const svgX = ((clientX - rect.left) / rect.width) * 640;
+  const ratio = Math.max(0, Math.min(1, (svgX - 56) / (640 - 56 - 20)));
+  const yr = Math.round(ratio * state.projectYears);
+  patchState({ inspectYear: yr });
+}
+
+el('growthSvg').addEventListener('pointerdown', e => scrubSvg(e.clientX));
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = computeCalculation(state);
+  const gratNote = res.gratuity.eligible
+    ? (res.gratuity.capExceeded ? t.statusCapped : t.statusEligible)
+    : t.statusIneligible;
+  const text = t.summaryTemplate
+    .replace('{basic}', formatInr(state.basicDA))
+    .replace('{yrs}', String(state.serviceYears))
+    .replace('{mos}', String(state.serviceMonths))
+    .replace('{rYrs}', String(res.gratuity.roundedYears))
+    .replace('{grat}', formatInr(res.gratuity.statutoryPayable))
+    .replace('{gratNote}', gratNote)
+    .replace('{proj}', String(state.projectYears))
+    .replace('{hike}', String(state.salaryGrowthPct))
+    .replace('{epf}', formatInr(res.epf.finalBalance))
+    .replace('{total}', formatInr(res.combinedProjected));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'in-gratuity-epf-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
