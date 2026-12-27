@@ -46,3 +46,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs in-gratuity-epf
 ## 已知限制與下一步
 - **下一步**：由常駐窗口「**GH 發布員**」依序為 `in-gratuity-epf` 建倉、推送 `main`、啟用 GitHub Pages、驗證線上首頁與 `version.js`，並投遞 `directory-queue`（標註 `data-region="IN"`、`Beta`）。
 - 未來轉正（移除 `Beta`）前需補齊 18 語系 UI（若轉正須全語系）並通過 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T02:10:50.250Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/in-gratuity-epf（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/in-gratuity-epf/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs in-gratuity-epf --sync --queue` 投遞至 `webApps` 待合批收錄。
