@@ -1,0 +1,68 @@
+{
+  "slug": "in-gratuity-epf",
+  "region": "IN",
+  "modelFamily": "M11",
+  "defaultLang": "en",
+  "themeColor": "#c2410c",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "India Gratuity (15/26) & EPF/EPS Split Calculator (2026)",
+  "displayNameZh": "印度 Gratuity 與 EPF／EPS 試算 (2026)",
+  "shortName": "IN Gratuity & EPF",
+  "descriptionEn": "Calculate India statutory Gratuity (15/26 × Basic+DA × Rounded Years, ≥5 yrs / 4y 7m rule, ₹20L Private & ₹25L Central Govt tax-free ceilings) and monthly EPF/EPS split (12% Employee, 8.33% EPS capped ₹1,250, 3.67%+ Employer EPF) offline.",
+  "langs": ["en", "hi", "zh-TW"],
+  "presets": {
+    "default5y": {
+      "monthlyBasicDaInr": "52000.00",
+      "completedYears": "5",
+      "extraMonths": "0",
+      "sectorCap": "private",
+      "epfWageRule": "full_basic"
+    },
+    "roundUp4y7m": {
+      "monthlyBasicDaInr": "52000.00",
+      "completedYears": "4",
+      "extraMonths": "7",
+      "sectorCap": "private",
+      "epfWageRule": "full_basic"
+    },
+    "cap20L": {
+      "monthlyBasicDaInr": "260000.00",
+      "completedYears": "20",
+      "extraMonths": "0",
+      "sectorCap": "private",
+      "epfWageRule": "full_basic"
+    },
+    "centralGovt25L": {
+      "monthlyBasicDaInr": "260000.00",
+      "completedYears": "20",
+      "extraMonths": "0",
+      "sectorCap": "central_govt",
+      "epfWageRule": "full_basic"
+    }
+  },
+  "directoryNames": {
+    "en": "IN Gratuity & EPF Calc",
+    "zh-TW": "印度 Gratuity 與 EPF 試算",
+    "zh-CN": "印度 Gratuity 与 EPF 计算",
+    "ja": "インド Gratuity・EPF計算",
+    "ko": "인도 퇴직금(Gratuity)·EPF 계산",
+    "es": "Gratuity y EPF (India)",
+    "pt": "Gratuity e EPF (Índia)",
+    "fr": "Gratuity et EPF (Inde)",
+    "de": "Gratuity & EPF-Rechner (Indien)",
+    "it": "Calcolo Gratuity ed EPF (India)",
+    "ru": "Калькулятор Gratuity и EPF (Индия)",
+    "tr": "Hindistan Gratuity ve EPF Hesaplayıcı",
+    "ar": "حاسبة مكافأة الخدمة وEPF (الهند)",
+    "hi": "भारत ग्रेच्युटी और EPF कैलकुलेटर",
+    "bn": "ভারত গ্র্যাচুইটি ও EPF ক্যালকুলেটর",
+    "id": "Kalkulator Gratuity & EPF (India)",
+    "vi": "Tính Gratuity & EPF (Ấn Độ)",
+    "th": "คำนวณ Gratuity และ EPF (อินเดีย)"
+  },
+  "lawScopeZh": "印度法定退職金 Gratuity（15/26 公式、>6 個月進位、滿 5 折算年門檻含 4 年 7 個月、民營 ₹20L 與中央政府 ₹25L 免稅上限）及 EPF／EPS 拆分（員工 12%、雇主 EPS 8.33% 封頂 ₹1,250 與剩餘 EPF）2026 之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "印度 2026 法定 Gratuity（15/26）與 EPF／EPS 拆分即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（法定 Gratuity、免稅額度、每月 EPF 合計）與完整明細",
+  "phoneReasonZh": "行動裝置快速核對印度 2026 Gratuity 5 年進位資格、₹20L/₹25L 免稅上限與每月 EPF/EPS 拆分",
+  "desktopReasonZh": "桌面瀏覽器核對印度 2026 Payment of Gratuity Act 與 EPFO 條文、拆分明細與 A4 列印存檔"
+}

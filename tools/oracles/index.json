@@ -1,0 +1,1140 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "in-gratuity-epf",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "52,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "1000000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "52000",
+          5200000
+        ],
+        [
+          "52000.00",
+          5200000
+        ],
+        [
+          "12345.67",
+          1234567
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "52000.123",
+          null
+        ]
+      ],
+      "basis": "IN-INR-BASICDA: Strict non-negative INR parser (0.00..10000000.00, 2 decimal places / paise, ungrouped, unsigned)"
+    },
+    "fields": {
+      "monthlyBasicDaInrField": {
+        "field": "monthlyBasicDaInr",
+        "outputId": "rawGratuityInr",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "52000.00",
+          15000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-100.00",
+            null
+          ],
+          [
+            "10000000.01",
+            null
+          ],
+          [
+            "52,000.00",
+            null
+          ],
+          [
+            "52000.123",
+            null
+          ]
+        ],
+        "basis": "Monthly Basic + DA in INR (0.00..10000000.00, ungrouped, <=2dp)"
+      },
+      "completedYearsField": {
+        "field": "completedYears",
+        "outputId": "roundedYears",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "10",
+          10
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "51",
+            null
+          ],
+          [
+            "5.5",
+            null
+          ]
+        ],
+        "basis": "Completed years of continuous service (integer 0..50)"
+      },
+      "extraMonthsField": {
+        "field": "extraMonths",
+        "outputId": "roundedYears",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "7",
+          6
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "12",
+            null
+          ],
+          [
+            "6.5",
+            null
+          ]
+        ],
+        "basis": "Additional service months (integer 0..11)"
+      },
+      "sectorCapField": {
+        "field": "sectorCap",
+        "outputId": "gratuityCapInr",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "central_govt",
+          250000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "state_govt",
+            null
+          ],
+          [
+            "uncovered",
+            null
+          ]
+        ],
+        "basis": "Tax-free gratuity cap enum (private / central_govt)"
+      },
+      "epfWageRuleField": {
+        "field": "epfWageRule",
+        "outputId": "employeeEpfMonthlyInr",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "capped_15k",
+          180000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "full",
+            null
+          ],
+          [
+            "basic_only",
+            null
+          ]
+        ],
+        "basis": "EPF wage ceiling rule enum (full_basic / capped_15k)"
+      }
+    },
+    "boundaries": {
+      "extraMonthsRoundUpCliff": {
+        "field": "extraMonths",
+        "outputId": "roundedYears",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "5",
+          5
+        ],
+        "at": [
+          "6",
+          5
+        ],
+        "after": [
+          "7",
+          6
+        ],
+        "basis": "Payment of Gratuity Act Sec 4(2): >6 months rounds up +1 year (5m->5y, 6m->5y, 7m->6y)"
+      },
+      "fourYearToFiveYearCliff": {
+        "field": "completedYears",
+        "outputId": "gratuityEligible",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "3",
+          false
+        ],
+        "at": [
+          "4",
+          false
+        ],
+        "after": [
+          "5",
+          true
+        ],
+        "basis": "5-year statutory eligibility floor at extraMonths=0 (3y->false, 4y->false, 5y->true)"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "5",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 5,
+        "gratuityEligible": true,
+        "rawGratuityInr": 15000000,
+        "taxFreeGratuityInr": 15000000,
+        "taxableGratuityInr": 0,
+        "gratuityCapInr": 200000000,
+        "employeeEpfMonthlyInr": 624000,
+        "employerEpsMonthlyInr": 125000,
+        "employerEpfMonthlyInr": 499000,
+        "totalMonthlyEpfInr": 1123000,
+        "annualEmployeeEpfInr": 7488000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1 (Default): ₹52,000, 5y 0m -> ₹1,50,000 gratuity, ₹6,240 emp EPF, ₹1,250 EPS, ₹4,990 er EPF — 52000*15*5/26=150000; 52000*12%=6240; EPS capped=1250; erEPF=4990"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "5",
+        "extraMonths": "7",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 6,
+        "gratuityEligible": true,
+        "rawGratuityInr": 18000000,
+        "taxFreeGratuityInr": 18000000,
+        "taxableGratuityInr": 0
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2 (Round-up): ₹52,000, 5y 7m -> 6 yrs -> ₹1,80,000 gratuity — 5y 7m >6m -> 6y; 52000*15*6/26=180000"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "4",
+        "extraMonths": "5",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 4,
+        "gratuityEligible": false,
+        "rawGratuityInr": 0,
+        "taxFreeGratuityInr": 0,
+        "taxableGratuityInr": 0
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3 (Under 5y): ₹52,000, 4y 5m -> 4 yrs -> ineligible ₹0 — 4y 5m -> 4y <5 -> ineligible ₹0"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "260000.00",
+        "completedYears": "20",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 20,
+        "gratuityEligible": true,
+        "rawGratuityInr": 300000000,
+        "taxFreeGratuityInr": 200000000,
+        "taxableGratuityInr": 100000000,
+        "gratuityCapInr": 200000000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4 (₹20L cap hit): ₹2,60,000, 20y 0m, private -> ₹30L raw, ₹20L tax-free, ₹10L taxable — 260000*15*20/26=3000000; private cap=2000000; taxable=1000000"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "50000.00",
+        "completedYears": "5",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "rawGratuityInr": 14423077,
+        "employeeEpfMonthlyInr": 600000,
+        "employerEpsMonthlyInr": 125000,
+        "employerEpfMonthlyInr": 475000,
+        "totalMonthlyEpfInr": 1075000,
+        "annualEmployeeEpfInr": 7200000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5 (EPF/EPS split): ₹50,000 -> ₹6,000 emp EPF, ₹1,250 EPS, ₹4,750 er EPF, ₹10,750 total EPF — 50000*15*5/26=144230.77; 50000*12%=6000; EPS=1250; erEPF=4750"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "4",
+        "extraMonths": "7",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 5,
+        "gratuityEligible": true,
+        "rawGratuityInr": 15000000,
+        "taxFreeGratuityInr": 15000000,
+        "taxableGratuityInr": 0
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "T2 FIX BOUNDARY: 4y 7m rounds up to 5 yrs -> ELIGIBLE ₹1,50,000 — 4y 7m >6m -> roundedYears=5 >=5 -> eligible 52000*15*5/26=150000"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "4",
+        "extraMonths": "6",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 4,
+        "gratuityEligible": false,
+        "rawGratuityInr": 0,
+        "taxFreeGratuityInr": 0,
+        "taxableGratuityInr": 0
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "T2 BOUNDARY: 4y 6m does NOT round up -> 4 yrs -> INELIGIBLE ₹0 — 4y 6m <=6m -> roundedYears=4 <5 -> ineligible ₹0"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "4",
+        "extraMonths": "11",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 5,
+        "gratuityEligible": true,
+        "rawGratuityInr": 15000000,
+        "taxFreeGratuityInr": 15000000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "T2 BOUNDARY: 4y 11m rounds up to 5 yrs -> ELIGIBLE ₹1,50,000 — 4y 11m >6m -> roundedYears=5 -> eligible 150000"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "260000.00",
+        "completedYears": "20",
+        "extraMonths": "0",
+        "sectorCap": "central_govt",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 20,
+        "gratuityCapInr": 250000000,
+        "rawGratuityInr": 300000000,
+        "taxFreeGratuityInr": 250000000,
+        "taxableGratuityInr": 50000000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 7 (Central Govt ₹25L cap): ₹2,60,000, 20y -> ₹30L raw, ₹25L tax-free, ₹5L taxable — Central Govt DA>=50% cap=2500000; 3000000-2500000=500000 taxable"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "5",
+        "extraMonths": "6",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 5,
+        "gratuityEligible": true,
+        "rawGratuityInr": 15000000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "5y 6m does NOT round up -> 5 yrs -> ₹1,50,000 — 5y 6m <=6m -> 5y -> 150000"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "5",
+        "extraMonths": "11",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 6,
+        "gratuityEligible": true,
+        "rawGratuityInr": 18000000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "5y 11m rounds up to 6 yrs -> ₹1,80,000 — 5y 11m >6m -> 6y -> 180000"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "50000.00",
+        "completedYears": "5",
+        "extraMonths": "7",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 6,
+        "rawGratuityInr": 17307692,
+        "taxFreeGratuityInr": 17307692
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "5y 7m at ₹50,000 HALF_UP rounding -> ₹1,73,076.92 — 50000*15*6/26=173076.923 -> 173076.92"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "3",
+        "extraMonths": "11",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 4,
+        "gratuityEligible": false,
+        "rawGratuityInr": 0
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "3y 11m -> 4 yrs -> still ineligible ₹0 — 3y 11m -> 4y <5 -> ineligible"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "0",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 0,
+        "gratuityEligible": false,
+        "rawGratuityInr": 0,
+        "employeeEpfMonthlyInr": 624000,
+        "employerEpsMonthlyInr": 125000,
+        "employerEpfMonthlyInr": 499000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "0y 0m -> 0 yrs -> ineligible ₹0, EPF still computed — 0y ineligible for gratuity, monthly EPF active"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "10000.00",
+        "completedYears": "5",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "rawGratuityInr": 2884615,
+        "employeeEpfMonthlyInr": 120000,
+        "employerEpsMonthlyInr": 83300,
+        "employerEpfMonthlyInr": 36700,
+        "totalMonthlyEpfInr": 156700,
+        "annualEmployeeEpfInr": 1440000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "EPF below ₹15k ceiling: ₹10,000 Basic+DA -> 12% ₹1,200, 8.33% EPS ₹833, 3.67% er EPF ₹367 — 10000*12%=1200; 10000*8.33%=833; 1200-833=367"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "14999.00",
+        "completedYears": "5",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "employeeEpfMonthlyInr": 179988,
+        "employerEpsMonthlyInr": 124942,
+        "employerEpfMonthlyInr": 55046,
+        "totalMonthlyEpfInr": 235034
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "EPF CLIFF below ceiling: ₹14,999 Basic+DA -> emp ₹1,799.88, EPS ₹1,249.42, er EPF ₹550.46 — 14999*12%=1799.88; 14999*8.33%=1249.4167->1249.42; erEPF=550.46"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "15000.00",
+        "completedYears": "5",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "rawGratuityInr": 4326923,
+        "employeeEpfMonthlyInr": 180000,
+        "employerEpsMonthlyInr": 125000,
+        "employerEpfMonthlyInr": 55000,
+        "totalMonthlyEpfInr": 235000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "EPF CLIFF exact ₹15,000 ceiling -> emp ₹1,800, EPS ₹1,250, er EPF ₹550, total ₹2,350 — 15000 exact ceiling: EPS=1250, erEPF=550"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "15001.00",
+        "completedYears": "5",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "employeeEpfMonthlyInr": 180012,
+        "employerEpsMonthlyInr": 125000,
+        "employerEpfMonthlyInr": 55012,
+        "totalMonthlyEpfInr": 235024
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "EPF CLIFF above ceiling: ₹15,001 full_basic -> emp ₹1,800.12, EPS ₹1,250, er EPF ₹550.12 — 15001*12%=1800.12; EPS capped 1250; erEPF=550.12"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "50000.00",
+        "completedYears": "5",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "capped_15k"
+      },
+      "expected": {
+        "rawGratuityInr": 14423077,
+        "employeeEpfMonthlyInr": 180000,
+        "employerEpsMonthlyInr": 125000,
+        "employerEpfMonthlyInr": 55000,
+        "totalMonthlyEpfInr": 235000,
+        "annualEmployeeEpfInr": 2160000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "EPF capped_15k mode at ₹50,000 -> emp ₹1,800, EPS ₹1,250, er EPF ₹550, total ₹2,350 — capped_15k caps EPF wage at 15000 while gratuity uses full 50000"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "10000.00",
+        "completedYears": "5",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "capped_15k"
+      },
+      "expected": {
+        "employeeEpfMonthlyInr": 120000,
+        "employerEpsMonthlyInr": 83300,
+        "employerEpfMonthlyInr": 36700,
+        "totalMonthlyEpfInr": 156700
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "EPF capped_15k mode below ₹15k (₹10,000) -> same as full_basic — min(10000,15000)=10000"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "12345.67",
+        "completedYears": "5",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "employeeEpfMonthlyInr": 148148,
+        "employerEpsMonthlyInr": 102839,
+        "employerEpfMonthlyInr": 45309,
+        "totalMonthlyEpfInr": 193457
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "Paise rounding check: ₹12,345.67, 5y -> emp ₹1,481.48, EPS ₹1,028.39, er EPF ₹453.09 — 12345.67*12%=1481.4804->1481.48; *8.33%=1028.3943->1028.39; erEPF=453.09"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "100000.00",
+        "completedYears": "10",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 10,
+        "rawGratuityInr": 57692308,
+        "taxFreeGratuityInr": 57692308,
+        "taxableGratuityInr": 0,
+        "employeeEpfMonthlyInr": 1200000,
+        "employerEpsMonthlyInr": 125000,
+        "employerEpfMonthlyInr": 1075000,
+        "annualEmployeeEpfInr": 14400000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "Mid-career: ₹1,00,000, 10y 0m -> ₹5,76,923.08 gratuity, ₹12,000 emp EPF — 100000*150/26=576923.0769->576923.08"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "200000.00",
+        "completedYears": "15",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "rawGratuityInr": 173076923,
+        "taxFreeGratuityInr": 173076923,
+        "taxableGratuityInr": 0,
+        "employeeEpfMonthlyInr": 2400000,
+        "annualEmployeeEpfInr": 28800000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "High salary Finance Act 2021 ₹2.5L/yr EPF threshold: ₹2,00,000, 15y -> annual emp EPF ₹2,88,000 — 200000*225/26=1730769.23; 24000*12=288000 > 250000"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "130000.00",
+        "completedYears": "26",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "rawGratuityInr": 195000000,
+        "taxFreeGratuityInr": 195000000,
+        "taxableGratuityInr": 0
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "Just below ₹20L cap: ₹1,30,000, 26y -> exact ₹19,50,000, 0 taxable — 130000*15*26/26=1950000 <= 2000000"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "130000.00",
+        "completedYears": "27",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "rawGratuityInr": 202500000,
+        "taxFreeGratuityInr": 200000000,
+        "taxableGratuityInr": 2500000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "Just above ₹20L cap (private): ₹1,30,000, 27y -> ₹20,25,000 raw, ₹20L tax-free, ₹25,000 taxable — 130000*15*27/26=2025000; 25000 above 20L cap"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "130000.00",
+        "completedYears": "27",
+        "extraMonths": "0",
+        "sectorCap": "central_govt",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "rawGratuityInr": 202500000,
+        "taxFreeGratuityInr": 202500000,
+        "taxableGratuityInr": 0,
+        "gratuityCapInr": 250000000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "Same ₹20,25,000 under Central Govt ₹25L cap -> 100% tax-free — 2025000 <= 2500000 Central Govt cap -> 0 taxable"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "260000.00",
+        "completedYears": "16",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "rawGratuityInr": 240000000,
+        "taxFreeGratuityInr": 200000000,
+        "taxableGratuityInr": 40000000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "Between ₹20L and ₹25L (private): ₹2,60,000, 16y -> ₹24L raw, ₹20L tax-free, ₹4L taxable — 260000*15*16/26=2400000; private cap=2000000"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "260000.00",
+        "completedYears": "16",
+        "extraMonths": "0",
+        "sectorCap": "central_govt",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "rawGratuityInr": 240000000,
+        "taxFreeGratuityInr": 240000000,
+        "taxableGratuityInr": 0
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "Between ₹20L and ₹25L (central_govt): ₹2,60,000, 16y -> ₹24L raw, ₹24L tax-free, ₹0 taxable — 2400000 <= 2500000 Central Govt cap"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "260000.00",
+        "completedYears": "17",
+        "extraMonths": "0",
+        "sectorCap": "central_govt",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "rawGratuityInr": 255000000,
+        "taxFreeGratuityInr": 250000000,
+        "taxableGratuityInr": 5000000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "Just above ₹25L cap (central_govt): ₹2,60,000, 17y -> ₹25.5L raw, ₹25L tax-free, ₹50,000 taxable — 260000*15*17/26=2550000; 50000 above 25L cap"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "0.00",
+        "completedYears": "5",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 5,
+        "gratuityEligible": true,
+        "rawGratuityInr": 0,
+        "taxFreeGratuityInr": 0,
+        "taxableGratuityInr": 0,
+        "employeeEpfMonthlyInr": 0,
+        "employerEpsMonthlyInr": 0,
+        "employerEpfMonthlyInr": 0,
+        "totalMonthlyEpfInr": 0,
+        "annualEmployeeEpfInr": 0
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "ZERO BOUNDARY: ₹0 Basic+DA, 5y 0m -> all money outputs ₹0 — Zero Basic+DA safely produces zero INR across all money outputs"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "50",
+        "extraMonths": "7",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 51,
+        "gratuityEligible": true,
+        "rawGratuityInr": 153000000,
+        "taxFreeGratuityInr": 153000000,
+        "taxableGratuityInr": 0
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "MAX YEARS BOUNDARY: ₹52,000, 50y 7m -> 51 rounded yrs -> ₹15,30,000 gratuity — 50y 7m -> 51y; 52000*15*51/26=1530000"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "1000000.00",
+        "completedYears": "10",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "capped_15k"
+      },
+      "expected": {
+        "rawGratuityInr": 576923077,
+        "taxFreeGratuityInr": 200000000,
+        "taxableGratuityInr": 376923077,
+        "employeeEpfMonthlyInr": 180000,
+        "employerEpsMonthlyInr": 125000,
+        "employerEpfMonthlyInr": 55000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "MAX SALARY BOUNDARY: ₹10,00,000, 10y, capped_15k -> ₹57,69,230.77 raw, ₹20L tax-free, EPF capped ₹1,800 — 1000000*150/26=5769230.77; private cap 20L; EPF capped at 15k"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-01-01",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "5",
+        "extraMonths": "0",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 5,
+        "rawGratuityInr": 15000000,
+        "employeeEpfMonthlyInr": 624000,
+        "employerEpsMonthlyInr": 125000,
+        "employerEpfMonthlyInr": 499000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "WINDOW START 2026-01-01: Default ₹52,000, 5y — Active on effective start date 2026-01-01"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "in-gratuity-epf-2026",
+      "input": {
+        "monthlyBasicDaInr": "52000.00",
+        "completedYears": "4",
+        "extraMonths": "7",
+        "sectorCap": "private",
+        "epfWageRule": "full_basic"
+      },
+      "expected": {
+        "roundedYears": 5,
+        "gratuityEligible": true,
+        "rawGratuityInr": 15000000,
+        "taxFreeGratuityInr": 15000000
+      },
+      "sourceRefs": [
+        "https://labour.gov.in/"
+      ],
+      "derivation": [
+        "WINDOW END 2026-12-31: 4y 7m boundary fix — Active on effective end date 2026-12-31"
+      ]
+    }
+  ]
+}

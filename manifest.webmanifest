@@ -1,22 +1,29 @@
 {
-  "name": "IN Gratuity & EPF Calc",
-  "short_name": "Gratuity & EPF",
-  "lang": "en",
-  "start_url": "./",
+  "name": "India Gratuity (15/26) & EPF/EPS Split Calculator (2026)",
+  "short_name": "IN Gratuity & EPF",
+  "description": "Calculate India statutory Gratuity (15/26 × Basic+DA × Rounded Years, ≥5 yrs / 4y 7m rule, ₹20L Private & ₹25L Central Govt tax-free ceilings) and monthly EPF/EPS split (12% Employee, 8.33% EPS capped ₹1,250, 3.67%+ Employer EPF) offline.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#c2410c",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

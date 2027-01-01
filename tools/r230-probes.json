@@ -1,0 +1,221 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "52,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "1000000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "52000",
+        5200000
+      ],
+      [
+        "52000.00",
+        5200000
+      ],
+      [
+        "12345.67",
+        1234567
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "52000.123",
+        null
+      ]
+    ],
+    "basis": "IN-INR-BASICDA: Strict non-negative INR parser (0.00..10000000.00, 2 decimal places / paise, ungrouped, unsigned)"
+  },
+  "fields": {
+    "monthlyBasicDaInrField": {
+      "field": "monthlyBasicDaInr",
+      "outputId": "rawGratuityInr",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "52000.00",
+        15000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-100.00",
+          null
+        ],
+        [
+          "10000000.01",
+          null
+        ],
+        [
+          "52,000.00",
+          null
+        ],
+        [
+          "52000.123",
+          null
+        ]
+      ],
+      "basis": "Monthly Basic + DA in INR (0.00..10000000.00, ungrouped, <=2dp)"
+    },
+    "completedYearsField": {
+      "field": "completedYears",
+      "outputId": "roundedYears",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "10",
+        10
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "51",
+          null
+        ],
+        [
+          "5.5",
+          null
+        ]
+      ],
+      "basis": "Completed years of continuous service (integer 0..50)"
+    },
+    "extraMonthsField": {
+      "field": "extraMonths",
+      "outputId": "roundedYears",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "7",
+        6
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "12",
+          null
+        ],
+        [
+          "6.5",
+          null
+        ]
+      ],
+      "basis": "Additional service months (integer 0..11)"
+    },
+    "sectorCapField": {
+      "field": "sectorCap",
+      "outputId": "gratuityCapInr",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "central_govt",
+        250000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "state_govt",
+          null
+        ],
+        [
+          "uncovered",
+          null
+        ]
+      ],
+      "basis": "Tax-free gratuity cap enum (private / central_govt)"
+    },
+    "epfWageRuleField": {
+      "field": "epfWageRule",
+      "outputId": "employeeEpfMonthlyInr",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "capped_15k",
+        180000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "full",
+          null
+        ],
+        [
+          "basic_only",
+          null
+        ]
+      ],
+      "basis": "EPF wage ceiling rule enum (full_basic / capped_15k)"
+    }
+  },
+  "boundaries": {
+    "extraMonthsRoundUpCliff": {
+      "field": "extraMonths",
+      "outputId": "roundedYears",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "5",
+        5
+      ],
+      "at": [
+        "6",
+        5
+      ],
+      "after": [
+        "7",
+        6
+      ],
+      "basis": "Payment of Gratuity Act Sec 4(2): >6 months rounds up +1 year (5m->5y, 6m->5y, 7m->6y)"
+    },
+    "fourYearToFiveYearCliff": {
+      "field": "completedYears",
+      "outputId": "gratuityEligible",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "3",
+        false
+      ],
+      "at": [
+        "4",
+        false
+      ],
+      "after": [
+        "5",
+        true
+      ],
+      "basis": "5-year statutory eligibility floor at extraMonths=0 (3y->false, 4y->false, 5y->true)"
+    }
+  }
+}
